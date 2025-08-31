@@ -1,0 +1,91 @@
+/* Estilos do layout principal */
+#wrapper {
+    overflow-x: hidden;
+    background-color: #e9ecef; /* Fundo prateado */
+}
+
+#sidebar-wrapper {
+    min-height: 100vh;
+    margin-left: -15rem;
+    transition: margin .25s ease-out;
+    width: 15rem;
+}
+
+#wrapper.toggled #sidebar-wrapper {
+    margin-left: 0;
+}
+
+#page-content-wrapper {
+    min-width: 100vw;
+}
+
+#wrapper.toggled #page-content-wrapper {
+    min-width: calc(100vw - 15rem);
+}
+
+@media (min-width: 768px) {
+    #sidebar-wrapper {
+        margin-left: 0;
+    }
+    #page-content-wrapper {
+        min-width: 0;
+        width: 100%;
+    }
+    #wrapper.toggled #sidebar-wrapper {
+        margin-left: -15rem;
+    }
+}
+
+/* --- Estilos da página de Usuários --- */
+
+/* Estilo para a seção do cabeçalho */
+.header-section {
+    background-color: #343a40; /* Cinza escuro para destacar o cabeçalho */
+    color: #fff; /* Texto branco */
+    padding: 1rem;
+    border-radius: 0.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+/* Estilo para a área de conteúdo */
+.content-area {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem; /* Espaço entre o formulário e a tabela */
+}
+
+.content-area .form-section {
+    flex: 1 1 45%; /* O formulário ocupará cerca de metade da tela */
+    min-width: 300px; /* Garante que ele não fique muito pequeno em telas pequenas */
+}
+
+.content-area .table-section {
+    flex: 1 1 50%; /* A tabela ocupará a largura restante */
+}
+
+/* Estilos dos cards */
+.card {
+    border: none;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+/* Estilos de botões de ação */
+.action-buttons button {
+    margin-right: 5px;
+}
+/* Estilo para a tabela zebrada */
+.table-striped > tbody > tr:nth-of-type(odd) {
+    background-color: #f8f9fa; /* Cinza claro (quase branco) */
+}
+
+.table-striped > tbody > tr:nth-of-type(even) {
+    background-color: #dee2e6; /* Cinza um pouco mais escuro, para mais contraste */
+}
+
+/* Estilo para a linha ao passar o mouse (opcional, para melhor usabilidade) */
+.table-striped > tbody > tr:hover {
+    background-color: #ced4da; /* Cinza ainda mais escuro no hover */
+}

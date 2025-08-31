@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Confirmar Serviço</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    .container {
+      margin-top: 50px;
+      max-width: 600px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="content">
+      <h1 class="mb-4">Confirmar Serviço</h1>
+
+      <div class="card mb-3">
+        <div class="card-header">Detalhes do Serviço</div>
+        <div class="card-body">
+          <p><strong>Placa:</strong> {{.Placa}}</p>
+          <p><strong>Serviço:</strong> {{.DescricaoServico}}</p>
+          <p><strong>Último KM Registrado:</strong> {{.KmUltimoServico}}</p>
+          <p><strong>Última Data do Serviço:</strong> {{.DataUltimoServico.Format "02/01/2006"}}</p>
+        </div>
+      </div>
+
+      <form id="confirmarServicoForm">
+        <input type="hidden" name="placa" value="{{.Placa}}" />
+        <input type="hidden" name="servico_id" value="{{.ServicoID}}" />
+        <div class="mb-3">
+          <label for="kmAtual" class="form-label">KM Atual:</label>
+          <input type="number" id="kmAtual" name="km_atual" class="form-control" required />
+        </div>
+        <div class="mb-3">
+          <label for="dataRealizacao" class="form-label">Data de Realização:</label>
+          
+        <input type="date" id="dataRealizacao" name="data_servico" class="form-control" required />
+        </div>
+        <button type="submit" class="btn btn-success me-2">Serviço Realizado</button>
+        <button type="button" id="cancelarBtn" class="btn btn-danger">Cancelar Serviço</button>
+      </form>
+
+      <div id="statusMessage" class="mt-3"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const statusMessage = document.getElementById('statusMessage');
+
+      // Confirmação de serviço
+      document.getElementById('confirmarServicoForm').addEventListener('submit', async function (event) {
+        event.preventDefault();
+        const form = event.target;
+        const formData = new FormData(form);
+        const data = Object.fromEntries(formData.entries());
+
+        data.servico_id = parseInt(data.servico_id, 10);
+        data.km_atual = parseInt(data.km_atual, 10);
+
+        statusMessage.textContent = 'Processando...';
+        statusMessage.className = 'alert alert-info';
+
+        try {
+          const response = await fetch('/api/servico-realizado', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+          });
+
+          const result = await response.json();
+          if (response.ok) {
+            statusMessage.textContent = result.message;
+            statusMessage.className = 'alert alert-success';
+          } else {
+            statusMessage.textContent = `Erro: ${result.error || 'Erro desconhecido'}`;
+            statusMessage.className = 'alert alert-danger';
+          }
+        } catch (error) {
+          console.error('Erro:', error);
+          statusMessage.textContent = 'Erro de conexão com o servidor.';
+          statusMessage.className = 'alert alert-danger';
+        }
+      });
+
+      // Cancelamento de serviço
+      document.getElementById('cancelarBtn').addEventListener('click', async function () {
+        const placa = document.querySelector('input[name="placa"]').value;
+        const servicoId = parseInt(document.querySelector('input[name="servico_id"]').value, 10);
+
+        statusMessage.textContent = 'Cancelando serviço...';
+        statusMessage.className = 'alert alert-warning';
+
+        try {
+          const response = await fetch('/api/cancelar-servico', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ placa, servico_id: servicoId })
+          });
+
+          const result = await response.json();
+          if (response.ok) {
+            statusMessage.textContent = result.message;
+            statusMessage.className = 'alert alert-success';
+          } else {
+            statusMessage.textContent = `Erro: ${result.error || 'Erro desconhecido'}`;
+            statusMessage.className = 'alert alert-danger';
+          }
+        } catch (error) {
+          console.error('Erro:', error);
+          statusMessage.textContent = 'Erro ao cancelar serviço.';
+          statusMessage.className = 'alert alert-danger';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

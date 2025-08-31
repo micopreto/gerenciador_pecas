@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciar Veículos</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://unpkg.com/imask"></script>
+    <style>
+        /* Estilos específicos para esta página se necessário */
+        .container-fluid {
+            max-width: 900px;
+        }
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    
+    <div class="d-flex" id="wrapper">
+        <div class="bg-dark" id="sidebar-wrapper">
+            <div class="sidebar-heading text-white p-3">Gerenciamento de Peças</div>
+            <div class="list-group list-group-flush">
+                <a href="/usuarios" class="list-group-item list-group-item-action bg-dark text-white">
+                    <i class="fas fa-user-friends me-2"></i> Usuários
+                </a>
+                <a href="/veiculos" class="list-group-item list-group-item-action bg-dark text-white active">
+                    <i class="fas fa-car me-2"></i> Veículos
+                </a>
+                <a href="/servicos" class="list-group-item list-group-item-action bg-dark text-white">
+                    <i class="fas fa-plus-circle me-2"></i> Cadastrar Serviço
+                </a>
+                <a href="/servicos-ativos" class="list-group-item list-group-item-action bg-dark text-white">
+                    <i class="fas fa-tools me-2"></i> Serviços Ativos
+                </a>
+                <a href="/servicos-desativados" class="list-group-item list-group-item-action bg-dark text-white">
+                    <i class="fas fa-ban me-2"></i> Serviços Desativados
+                </a>
+                <a href="/upload-analise" class="list-group-item list-group-item-action bg-dark text-white">
+                    <i class="fas fa-upload me-2"></i> Upload e Análise
+                </a>
+            </div>
+        </div>
+        <div id="page-content-wrapper">
+            <nav class="navbar navbar-expand-lg navbar-light bg-light border-bottom">
+                <div class="container-fluid">
+                    <button class="btn btn-primary" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+                    <div class="ms-auto me-3">
+                        <span class="navbar-text">Olá, Usuário!</span>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="container-fluid mt-4">
+                <div class="header-section mb-4">
+                    <h2 class="mb-0">Gerenciar Veículos</h2>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#veiculoModal" id="btnAddVeiculo">
+                        <i class="fas fa-plus me-2"></i>Adicionar Novo Veículo
+                    </button>
+                </div>
+                
+                <div id="statusMessage" class="alert d-none" role="alert"></div>
+
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Placa</th>
+                                <th>KM Atual</th>
+                                <th>UF</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="veiculosTableBody">
+                            <tr>
+                                <td colspan="4" class="text-center">Carregando veículos...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="modal fade" id="veiculoModal" tabindex="-1" aria-labelledby="veiculoModalLabel" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="veiculoModalLabel">Adicionar Veículo</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <form id="veiculoForm">
+                                <div class="modal-body">
+                                    <input type="hidden" id="originalPlaca">
+                                    <div class="mb-3">
+                                        <label for="placa" class="form-label">Placa</label>
+                                        <input type="text" class="form-control" id="placa" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="kmAtual" class="form-label">KM Atual</label>
+                                        <input type="number" class="form-control" id="kmAtual" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="uf" class="form-label">Unidade Federativa (UF)</label>
+                                        <select class="form-control" id="uf" required>
+                                            <option value="">Selecione a UF</option>
+                                            <option value="AC">Acre</option>
+                                            <option value="AL">Alagoas</option>
+                                            <option value="AP">Amapá</option>
+                                            <option value="AM">Amazonas</option>
+                                            <option value="BA">Bahia</option>
+                                            <option value="CE">Ceará</option>
+                                            <option value="DF">Distrito Federal</option>
+                                            <option value="ES">Espírito Santo</option>
+                                            <option value="GO">Goiás</option>
+                                            <option value="MA">Maranhão</option>
+                                            <option value="MT">Mato Grosso</option>
+                                            <option value="MS">Mato Grosso do Sul</option>
+                                            <option value="MG">Minas Gerais</option>
+                                            <option value="PA">Pará</option>
+                                            <option value="PB">Paraíba</option>
+                                            <option value="PR">Paraná</option>
+                                            <option value="PE">Pernambuco</option>
+                                            <option value="PI">Piauí</option>
+                                            <option value="RJ">Rio de Janeiro</option>
+                                            <option value="RN">Rio Grande do Norte</option>
+                                            <option value="RS">Rio Grande do Sul</option>
+                                            <option value="RO">Rondônia</option>
+                                            <option value="RR">Roraima</option>
+                                            <option value="SC">Santa Catarina</option>
+                                            <option value="SP">São Paulo</option>
+                                            <option value="SE">Sergipe</option>
+                                            <option value="TO">Tocantins</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                    <button type="submit" class="btn btn-primary" id="btnSalvar">Salvar</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="deleteModalLabel">Confirmar Exclusão</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                Tem certeza que deseja excluir o veículo de placa <span id="deletePlacaSpan"></span>?
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                <button type="button" class="btn btn-danger" id="btnConfirmDelete">Excluir</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+        
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const veiculosTableBody = document.getElementById('veiculosTableBody');
+        const statusMessage = document.getElementById('statusMessage');
+        const veiculoModalElement = document.getElementById('veiculoModal');
+        const veiculoModalBootstrap = new bootstrap.Modal(veiculoModalElement);
+        const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+        const originalPlacaInput = document.getElementById('originalPlaca');
+        const placaInput = document.getElementById('placa');
+        const kmAtualInput = document.getElementById('kmAtual');
+        const ufInput = document.getElementById('uf');
+        const veiculoModalLabel = document.getElementById('veiculoModalLabel');
+        const btnConfirmDelete = document.getElementById('btnConfirmDelete');
+        const veiculoForm = document.getElementById('veiculoForm');
+
+        let placaMask;
+
+        async function fetchVeiculos() {
+            try {
+                const response = await fetch('/api/veiculos');
+                if (!response.ok) {
+                    throw new Error('Erro ao buscar veículos.');
+                }
+                const veiculos = await response.json();
+                renderTable(veiculos);
+            } catch (error) {
+                showStatus(error.message, 'danger');
+            }
+        }
+
+        function renderTable(veiculos) {
+            veiculosTableBody.innerHTML = '';
+            if (veiculos.length === 0) {
+                veiculosTableBody.innerHTML = '<tr><td colspan="4" class="text-center">Nenhum veículo cadastrado.</td></tr>';
+                return;
+            }
+            veiculos.forEach(v => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${v.placa}</td>
+                    <td>${v.km_atual}</td>
+                    <td>${v.unidade_federativa}</td>
+                    <td>
+                        <button class="btn btn-warning btn-sm btn-edit" 
+                                data-placa="${v.placa}" 
+                                data-km="${v.km_atual}" 
+                                data-uf="${v.unidade_federativa}">Editar</button>
+                        <button class="btn btn-danger btn-sm btn-delete" 
+                                data-placa="${v.placa}">Excluir</button>
+                    </td>
+                `;
+                veiculosTableBody.appendChild(row);
+            });
+            setupEventListeners();
+        }
+
+        function setupEventListeners() {
+            document.querySelectorAll('.btn-edit').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const placa = e.target.dataset.placa;
+                    const km = e.target.dataset.km;
+                    const uf = e.target.dataset.uf;
+                    
+                    veiculoModalLabel.textContent = 'Editar Veículo';
+                    placaInput.disabled = true; 
+                    originalPlacaInput.value = placa;
+
+                    // Preenche os campos com os valores existentes
+                    placaInput.value = placa;
+                    kmAtualInput.value = km;
+                    ufInput.value = uf;
+                    veiculoModalBootstrap.show();
+                });
+            });
+
+            document.querySelectorAll('.btn-delete').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const placa = e.target.dataset.placa;
+                    document.getElementById('deletePlacaSpan').textContent = placa;
+                    btnConfirmDelete.dataset.placa = placa;
+                    deleteModal.show();
+                });
+            });
+        }
+
+        btnConfirmDelete.addEventListener('click', async () => {
+            const placa = btnConfirmDelete.dataset.placa;
+            try {
+                const response = await fetch('/api/veiculos/delete', {
+                    method: 'DELETE',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ placa: placa })
+                });
+                const result = await response.json();
+                if (!response.ok) {
+                    throw new Error(result.error || 'Erro ao excluir veículo.');
+                }
+                showStatus(result.message, 'success');
+                deleteModal.hide();
+                fetchVeiculos();
+            } catch (error) {
+                showStatus(error.message, 'danger');
+                deleteModal.hide();
+            }
+        });
+
+        document.getElementById('btnAddVeiculo').addEventListener('click', () => {
+            veiculoModalLabel.textContent = 'Adicionar Veículo';
+            placaInput.disabled = false;
+            veiculoForm.reset();
+            originalPlacaInput.value = '';
+            
+            // Reconfigura a máscara para o campo de placa
+            if (placaMask) {
+                placaMask.destroy();
+            }
+            setupPlacaMask();
+        });
+
+        veiculoForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const originalPlaca = originalPlacaInput.value;
+           // const placa = placaInput.value.replace(/-/g, ''); // Remove o hífen se existir
+            const placa = placaInput.value; // Mantém o valor com hífen
+           const kmAtual = parseInt(kmAtualInput.value);
+            const uf = ufInput.value;
+            const isEditing = !!originalPlaca;
+            
+            if (!placa || !uf || isNaN(kmAtual)) {
+                showStatus("Por favor, preencha todos os campos corretamente.", "danger");
+                return;
+            }
+
+            let endpoint, method;
+            let data;
+
+            if (isEditing) {
+                endpoint = '/api/veiculos/edit';
+                method = 'PUT';
+                data = {
+                    placa: originalPlaca,
+                    km_atual: kmAtual,
+                    unidade_federativa: uf
+                };
+            } else {
+                endpoint = '/api/veiculos/add';
+                method = 'POST';
+                data = {
+                    placa: placa,
+                    km_atual: kmAtual,
+                    unidade_federativa: uf
+                };
+            }
+            
+            try {
+                const response = await fetch(endpoint, {
+                    method: method,
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                if (!response.ok) {
+                    throw new Error(result.error || 'Erro ao salvar veículo.');
+                }
+                showStatus(result.message, 'success');
+                veiculoModalBootstrap.hide();
+                fetchVeiculos();
+            } catch (error) {
+                showStatus(error.message, 'danger');
+            }
+        });
+
+        function showStatus(message, type) {
+            statusMessage.textContent = message;
+            statusMessage.className = `alert alert-${type} mt-3`;
+            statusMessage.style.display = 'block';
+            setTimeout(() => {
+                statusMessage.style.display = 'none';
+            }, 5000);
+        }
+
+        function setupPlacaMask() {
+            placaMask = IMask(placaInput, {
+                mask: 'AAA-0S00',
+                definitions: {
+                    'A': /[A-Za-z]/,
+                    'S': /[A-Za-z0-9]/
+                },
+                prepare: function (str) {
+                    return str.toUpperCase();
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setupPlacaMask();
+            fetchVeiculos();
+        });
+    </script>
+</body>
+</html>

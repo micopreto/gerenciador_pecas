@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Serviços Desativados</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        /* Estilos específicos para esta página se necessário */
+        .placa-header {
+            background-color: #e9ecef;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        .table-responsive {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="d-flex" id="wrapper">
+        <div class="bg-dark" id="sidebar-wrapper">
+    <div class="sidebar-heading text-white p-3">Gerenciamento de Peças</div>
+    <div class="list-group list-group-flush">
+        <a href="/usuarios" class="list-group-item list-group-item-action bg-dark text-white">
+            <i class="fas fa-user-friends me-2"></i> Usuários
+        </a>
+        <a href="/veiculos" class="list-group-item list-group-item-action bg-dark text-white">
+            <i class="fas fa-car me-2"></i> Veículos
+        </a>
+        <a href="/servicos" class="list-group-item list-group-item-action bg-dark text-white">
+            <i class="fas fa-plus-circle me-2"></i> Cadastrar Serviço
+        </a>
+        <a href="/servicos-ativos" class="list-group-item list-group-item-action bg-dark text-white">
+            <i class="fas fa-tools me-2"></i> Serviços Ativos
+        </a>
+        <a href="/servicos-desativados" class="list-group-item list-group-item-action bg-dark text-white">
+            <i class="fas fa-ban me-2"></i> Serviços Desativados
+        </a>
+        <a href="/upload-analise" class="list-group-item list-group-item-action bg-dark text-white">
+            <i class="fas fa-upload me-2"></i> Upload e Análise
+        </a>
+    </div>
+</div>
+        <div id="page-content-wrapper">
+            <nav class="navbar navbar-expand-lg navbar-light bg-light border-bottom">
+                <div class="container-fluid">
+                    <button class="btn btn-primary" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+                    <div class="ms-auto me-3">
+                        <span class="navbar-text">Olá, Usuário!</span>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="container-fluid mt-4">
+                <div class="header-section mb-4">
+                    <h2 class="mb-0">Serviços Desativados</h2>
+                    <a href="/servicos" class="btn btn-primary">Voltar para a Página de Serviços Ativos</a>
+                </div>
+                
+                <div id="statusMessage" class="alert alert-info d-none" role="alert"></div>
+
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Placa</th>
+                                <th>Serviço</th>
+                                <th>Status</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="servicosTableBody">
+                            <tr>
+                                <td colspan="4" class="text-center">Carregando serviços...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="modal fade" id="ativarServicoModal" tabindex="-1" aria-labelledby="ativarServicoModalLabel" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="ativarServicoModalLabel">Ativar Serviço</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <form id="ativarServicoForm">
+                                    <input type="hidden" id="servicoPlacaInput">
+                                    <input type="hidden" id="servicoIdInput">
+                                    <p>Ativando serviço: <span id="servicoDescricao"></span> (<span id="servicoPlacaSpan"></span>)</p>
+                                    <div class="mb-3">
+                                        <label for="kmAtual" class="form-label">KM Atual:</label>
+                                        <input type="number" class="form-control" id="kmAtual" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="dataAtual" class="form-label">Data de Ativação:</label>
+                                        <input type="text" class="form-control" id="dataAtual"      required>
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                <button type="button" class="btn btn-primary" id="btnAtivar">Ativar Serviço</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>  
+
+   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+   <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+   <script src="https://npmcdn.com/flatpickr/dist/l10n/pt.js"></script>
+   <script>
+    const servicosTableBody = document.getElementById('servicosTableBody');
+    const statusMessage = document.getElementById('statusMessage');
+    const ativarServicoModal = new bootstrap.Modal(document.getElementById('ativarServicoModal'));
+    const btnAtivar = document.getElementById('btnAtivar');
+
+    // flatpickr configurado com altInput
+    flatpickr("#dataAtual", {
+        dateFormat: "d/m/Y",   // formato enviado para backend
+        altInput: true,        // cria campo visível para o usuário
+        altFormat: "d/m/Y",    // formato exibido
+        locale: "pt",
+        allowInput: true,      // permite digitar manualmente
+        altInputClass: "form-control", // mantém o estilo Bootstrap
+        defaultDate: null,
+        placeholder: "dd/MM/yyyy" // garante placeholder no altInput
+    });
+    
+    // Move o evento para dentro do DOMContentLoaded
+    document.addEventListener('DOMContentLoaded', () => {
+        fetchServicosDesativados();
+
+        btnAtivar.addEventListener('click', () => {
+            const form = document.getElementById('ativarServicoForm');
+            if (form.checkValidity()) {
+                const placa = document.getElementById('servicoPlacaInput').value;
+                const servicoId = document.getElementById('servicoIdInput').value;
+                const km = document.getElementById('kmAtual').value;
+                const data = document.getElementById('dataAtual').value;
+                ativarServico(placa, servicoId, km, data);
+            } else {
+                form.reportValidity();
+            }
+        });
+    });
+
+    async function fetchServicosDesativados() {
+        try {
+            const response = await fetch('/api/servicos-desativados');
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.error || 'Erro ao buscar serviços desativados.');
+            }
+            const data = await response.json();
+            renderTable(data);
+        } catch (error) {
+            console.error('Erro:', error);
+            showStatus('Erro ao carregar serviços.', 'danger');
+            servicosTableBody.innerHTML = '<tr><td colspan="4" class="text-center text-danger">Erro ao carregar serviços.</td></tr>';
+        }
+    }
+    
+    function renderTable(data) {
+        servicosTableBody.innerHTML = '';
+        if (data.length === 0) {
+            servicosTableBody.innerHTML = '<tr><td colspan="4" class="text-center">Nenhum serviço desativado encontrado.</td></tr>';
+            return;
+        }
+
+        let currentPlaca = '';
+        data.forEach(servico => {
+            if (servico.placa !== currentPlaca) {
+                const row = document.createElement('tr');
+                row.innerHTML = `<td colspan="4" class="placa-header">Placa: ${servico.placa}</td>`;
+                servicosTableBody.appendChild(row);
+                currentPlaca = servico.placa;
+            }
+            
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${servico.placa}</td>
+                <td>${servico.descricao_servico}</td>
+                <td><span class="badge bg-danger">${servico.status}</span></td>
+                <td>
+                    <button type="button" class="btn btn-success btn-sm btn-ativar"
+                                data-placa="${servico.placa}"
+                                data-servico-id="${servico.servico_id}"
+                                data-descricao="${servico.descricao_servico}">Ativar</button>
+                </td>
+            `;
+            servicosTableBody.appendChild(row);
+        });
+
+        document.querySelectorAll('.btn-ativar').forEach(button => {
+            button.addEventListener('click', (e) => {
+                const placa = e.target.dataset.placa;
+                const servicoId = e.target.dataset.servicoId;
+                const descricao = e.target.dataset.descricao;
+                
+                document.getElementById('servicoPlacaInput').value = placa;
+                document.getElementById('servicoIdInput').value = servicoId;
+                document.getElementById('servicoPlacaSpan').textContent = placa;
+                document.getElementById('servicoDescricao').textContent = descricao;
+                
+                document.getElementById('dataAtual').value = '';
+                document.getElementById('kmAtual').value = '';
+                
+                ativarServicoModal.show();
+            });
+        });
+    }
+
+    async function ativarServico(placa, servicoId, km, data) {
+        try {
+            const response = await fetch('/api/ativar-servico', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    placa: placa,
+                    servico_id: parseInt(servicoId),
+                    km_ativacao: parseInt(km),
+                    data_ativacao: data
+                })
+            });
+
+            const result = await response.json();
+            if (!response.ok) {
+                throw new Error(result.error || 'Erro ao ativar o serviço.');
+            }
+            showStatus('Serviço ativado com sucesso!', 'success');
+            ativarServicoModal.hide();
+            fetchServicosDesativados();
+        } catch (error) {
+            console.error('Erro:', error);
+            showStatus(error.message, 'danger');
+        }
+    }
+
+    function showStatus(message, type) {
+        statusMessage.textContent = message;
+        statusMessage.className = `alert alert-${type}`;
+        statusMessage.style.display = 'block';
+        setTimeout(() => statusMessage.style.display = 'none', 5000);
+    }
+   </script>
+</body>
+</html>

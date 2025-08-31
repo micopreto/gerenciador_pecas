@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análise e Upload</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .header-section .btn {
+            margin-left: 10px;
+        }
+        .analise-area .card {
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="d-flex" id="wrapper">
+        <div class="bg-dark" id="sidebar-wrapper">
+    <div class="sidebar-heading text-white p-3">Gerenciamento de Peças</div>
+    <div class="list-group list-group-flush">
+        <a href="/usuarios" class="list-group-item list-group-item-action bg-dark text-white">
+            <i class="fas fa-user-friends me-2"></i> Usuários
+        </a>
+        <a href="/veiculos" class="list-group-item list-group-item-action bg-dark text-white">
+            <i class="fas fa-car me-2"></i> Veículos
+        </a>
+        <a href="/servicos" class="list-group-item list-group-item-action bg-dark text-white">
+            <i class="fas fa-plus-circle me-2"></i> Cadastrar Serviço
+        </a>
+        <a href="/servicos-ativos" class="list-group-item list-group-item-action bg-dark text-white">
+            <i class="fas fa-tools me-2"></i> Serviços Ativos
+        </a>
+        <a href="/servicos-desativados" class="list-group-item list-group-item-action bg-dark text-white">
+            <i class="fas fa-ban me-2"></i> Serviços Desativados
+        </a>
+        <a href="/upload-analise" class="list-group-item list-group-item-action bg-dark text-white">
+            <i class="fas fa-upload me-2"></i> Upload e Análise
+        </a>
+    </div>
+</div>
+        <div id="page-content-wrapper">
+            <nav class="navbar navbar-expand-lg navbar-light bg-light border-bottom">
+                <div class="container-fluid">
+                    <button class="btn btn-primary" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+                    <div class="ms-auto me-3">
+                        <span class="navbar-text">Olá, Usuário!</span>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="container-fluid mt-4">
+                
+                <div class="header-section mb-4">
+                    <h2 class="mb-4">Painel de Gerenciamento</h2>
+                    
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <div class="card h-100">
+                            <div class="card-header">
+                                Atualização de Quilometragem
+                            </div>
+                            <div class="card-body">
+                                <form id="uploadKmForm" enctype="multipart/form-data">
+                                    <div class="mb-3">
+                                        <label for="kmFile" class="form-label">Selecione o arquivo Excel para atualizar a quilometragem</label>
+                                        <input type="file" id="kmFile" name="kmFile" class="form-control" accept=".xlsx" required>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Upload e Atualizar KM</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6 mb-4">
+                        <div class="card h-100">
+                            <div class="card-header">
+                                Análise de Consumo de Combustível
+                            </div>
+                            <div class="card-body">
+                                <form id="analiseCombustivelForm" enctype="multipart/form-data">
+                                    <div class="mb-3">
+                                        <label for="analiseFile" class="form-label">Selecione o arquivo Excel para análise de consumo</label>
+                                        <input type="file" id="analiseFile" name="excelFile" class="form-control" accept=".xlsx" required>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Analisar Consumo</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="statusMessage" class="mt-3"></div>
+
+                <div id="analiseArea" class="analise-area" style="display: none;">
+                    <h2 class="mt-5">Resultados da Análise</h2>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Filtrar por Combustível:</label>
+                            <div id="filtroCombustivelGroup">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="filtroPlaca" class="form-label">Filtrar por Placa:</label>
+                            <select id="filtroPlaca" class="form-select" disabled>
+                                <option value="Todas">Todas as Placas</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <h3 class="mb-3">Consumo por Lançamento</h3>
+                            <div class="table-responsive">
+                                <table class="table table-striped table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th><input type="checkbox" id="selecionarTodos" checked></th>
+                                            <th>Placa</th>
+                                            <th>Combustível</th>
+                                            <th>Média (km/l)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="analiseTableBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <h3 id="pieChartTitle" class="mb-3">Litros Consumidos por Semana</h3>
+                            <div class="card card-body">
+                                <canvas id="pieChart"></canvas>
+                            </div>
+                            <h3 class="mt-4 mb-3">Média de Consumo ao Longo do Tempo</h3>
+                            <div class="card card-body">
+                                <canvas id="lineChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>   
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        const statusMessage = document.getElementById('statusMessage');
+        const analiseArea = document.getElementById('analiseArea');
+        const analiseTableBody = document.getElementById('analiseTableBody');
+        const selecionarTodos = document.getElementById('selecionarTodos');
+        const filtroCombustivelGroup = document.getElementById('filtroCombustivelGroup');
+        const filtroPlaca = document.getElementById('filtroPlaca');
+        const pieChartTitle = document.getElementById('pieChartTitle');
+
+        let dadosConsumo = [];
+        let pieChart, lineChart;
+
+        function initCharts() {
+            const pieCtx = document.getElementById('pieChart').getContext('2d');
+            pieChart = new Chart(pieCtx, {
+                type: 'pie',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Litros Consumidos',
+                        data: [],
+                        backgroundColor: ['#0d6efd', '#dc3545', '#ffc107', '#20c997'],
+                    }]
+                },
+                options: {
+                    responsive: true,
+                }
+            });
+
+            const lineCtx = document.getElementById('lineChart').getContext('2d');
+            lineChart = new Chart(lineCtx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Média de Consumo da Frota',
+                        data: [],
+                        borderColor: '#0d6efd',
+                        tension: 0.1,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Média (km/l)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function getWeekNumber(d) {
+            d = new Date(d.getTime());
+            d.setHours(0, 0, 0, 0);
+            d.setDate(d.getDate() + 4 - (d.getDay() || 7));
+            const yearStart = new Date(d.getFullYear(), 0, 1);
+            const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+            return weekNo;
+        }
+
+        function updateCharts(dadosFiltrados) {
+            if (!pieChart || !lineChart) {
+                return;
+            }
+            
+            // --- Lógica para o gráfico de pizza (Consumo em litros por semana) ---
+            const consumoPorSemana = dadosFiltrados.reduce((acc, curr) => {
+                const data = new Date(curr.data_hora);
+                const week = `Semana ${getWeekNumber(data)}`;
+                acc[week] = (acc[week] || 0) + curr.litros;
+                return acc;
+            }, {});
+            
+            const semanasOrdenadas = Object.keys(consumoPorSemana).sort();
+            const dadosSemanas = semanasOrdenadas.map(semana => consumoPorSemana[semana]);
+
+            pieChart.data.labels = semanasOrdenadas;
+            pieChart.data.datasets[0].data = dadosSemanas;
+            pieChartTitle.textContent = `Litros Consumidos por Semana`;
+            pieChart.update();
+
+            // --- Lógica para o gráfico de linha (agrupamento semanal ou mensal) ---
+            const datas = dadosFiltrados.map(d => new Date(d.data_hora));
+            if (datas.length === 0) {
+                lineChart.data.labels = [];
+                lineChart.data.datasets[0].data = [];
+                lineChart.update();
+                return;
+            }
+            
+            const dataInicial = new Date(Math.min(...datas));
+            const dataFinal = new Date(Math.max(...datas));
+            const diffDays = Math.ceil((dataFinal - dataInicial) / (1000 * 60 * 60 * 24));
+
+            let agrupamento;
+            let labelFormat;
+
+            if (diffDays > 59) {
+                agrupamento = 'mensal';
+                labelFormat = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+            } else {
+                agrupamento = 'semanal';
+                labelFormat = (d) => `Semana ${getWeekNumber(d)}`;
+            }
+            
+            const mediaAgrupada = {};
+            dadosFiltrados.forEach(d => {
+                const data = new Date(d.data_hora);
+                const label = labelFormat(data);
+                if (!mediaAgrupada[label]) {
+                    mediaAgrupada[label] = { soma: 0, count: 0 };
+                }
+                mediaAgrupada[label].soma += d.media;
+                mediaAgrupada[label].count++;
+            });
+            
+            const labelsOrdenadas = Object.keys(mediaAgrupada).sort();
+            const medias = labelsOrdenadas.map(label => mediaAgrupada[label].soma / mediaAgrupada[label].count);
+            
+            lineChart.data.labels = labelsOrdenadas;
+            lineChart.data.datasets[0].data = medias;
+            lineChart.options.scales.y.title.text = `Média ${agrupamento} (km/l)`;
+            lineChart.update();
+        }
+        
+        function preencherTabela(dados) {
+            analiseTableBody.innerHTML = '';
+            dados.forEach((item, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><input type="checkbox" class="analise-checkbox" data-index="${index}" checked></td>
+                    <td>${item.placa}</td>
+                    <td>${item.combustivel}</td>
+                    <td>${item.media.toFixed(2)}</td>
+                `;
+                analiseTableBody.appendChild(row);
+            });
+        }
+        
+        function popularFiltros() {
+            const combustiveis = [...new Set(dadosConsumo.map(d => d.combustivel))].sort();
+            
+            filtroCombustivelGroup.innerHTML = '';
+            combustiveis.forEach((c, index) => {
+                const div = document.createElement('div');
+                div.className = 'form-check form-check-inline';
+                div.innerHTML = `
+                    <input class="form-check-input" type="radio" name="filtroCombustivel" id="radio${c}" value="${c}" ${index === 0 ? 'checked' : ''}>
+                    <label class="form-check-label" for="radio${c}">${c}</label>
+                `;
+                filtroCombustivelGroup.appendChild(div);
+            });
+        }
+        
+        function popularFiltrosPlaca(combustivelSelecionado) {
+            const placas = [...new Set(dadosConsumo
+                .filter(d => d.combustivel === combustivelSelecionado)
+                .map(d => d.placa))].sort();
+
+            const placaAnterior = filtroPlaca.value;
+
+            filtroPlaca.innerHTML = '<option value="Todas">Todas as Placas</option>';
+            placas.forEach(p => {
+                const option = document.createElement('option');
+                option.value = p;
+                option.textContent = p;
+                filtroPlaca.appendChild(option);
+            });
+            filtroPlaca.disabled = false;
+
+            if (placas.includes(placaAnterior)) {
+                filtroPlaca.value = placaAnterior;
+            }
+        }
+
+        function getCombustivelSelecionado() {
+            const radioButtons = document.querySelectorAll('input[name="filtroCombustivel"]');
+            for (const radio of radioButtons) {
+                if (radio.checked) {
+                    return radio.value;
+                }
+            }
+            return null;
+        }
+        
+        function aplicarFiltros() {
+            const combustivelSelecionado = getCombustivelSelecionado();
+            if (!combustivelSelecionado) return;
+            
+            popularFiltrosPlaca(combustivelSelecionado);
+            
+            const placaSelecionada = filtroPlaca.value;
+            
+            let dadosFiltrados = dadosConsumo.filter(d => d.combustivel === combustivelSelecionado);
+
+            if (placaSelecionada !== 'Todas') {
+                dadosFiltrados = dadosFiltrados.filter(d => d.placa === placaSelecionada);
+            }
+            
+            preencherTabela(dadosFiltrados);
+            
+            document.querySelectorAll('.analise-checkbox').forEach(cb => cb.checked = true);
+            selecionarTodos.checked = true;
+            
+            updateCharts(dadosFiltrados);
+        }
+
+        function handleCheckboxChange() {
+            const indicesSelecionados = Array.from(document.querySelectorAll('.analise-checkbox:checked'))
+                                             .map(cb => parseInt(cb.dataset.index, 10));
+
+            const combustivelSelecionado = getCombustivelSelecionado();
+            const placaSelecionada = filtroPlaca.value;
+
+            let dadosBase = dadosConsumo.filter(d => d.combustivel === combustivelSelecionado);
+            if (placaSelecionada !== 'Todas') {
+                dadosBase = dadosBase.filter(d => d.placa === placaSelecionada);
+            }
+
+            const dadosFiltradosParaGraficos = dadosBase.filter((d, index) => indicesSelecionados.includes(index));
+
+            updateCharts(dadosFiltradosParaGraficos);
+        }
+        
+        document.getElementById('uploadKmForm').addEventListener('submit', async function(event) {
+            event.preventDefault();
+            const form = event.target;
+            const formData = new FormData(form);
+            statusMessage.textContent = 'Processando upload de KM...';
+            statusMessage.className = 'alert alert-info';
+
+            try {
+                const response = await fetch('/api/upload-km', { method: 'POST', body: formData });
+                const result = await response.json();
+                if (response.ok) {
+                    statusMessage.textContent = result.message;
+                    statusMessage.className = 'alert alert-success';
+                } else {
+                    statusMessage.textContent = `Erro: ${result.error || 'Erro desconhecido'}`;
+                    statusMessage.className = 'alert alert-danger';
+                }
+            } catch (error) {
+                console.error('Erro ao conectar com o servidor:', error);
+                statusMessage.textContent = 'Erro ao conectar com o servidor. Verifique o console para mais detalhes.';
+                statusMessage.className = 'alert alert-danger';
+            }
+        });
+
+        document.getElementById('analiseCombustivelForm').addEventListener('submit', async function(event) {
+            event.preventDefault();
+            const form = event.target;
+            const formData = new FormData(form);
+            statusMessage.textContent = 'Processando análise de consumo...';
+            statusMessage.className = 'alert alert-info';
+            analiseArea.style.display = 'none';
+
+            try {
+                const response = await fetch('/api/analise-combustivel', { method: 'POST', body: formData });
+                const text = await response.text();
+                const consumos = text ? JSON.parse(text) : [];
+
+                if (response.ok) {
+                    statusMessage.textContent = `Análise concluída. ${consumos.length} registros processados.`;
+                    statusMessage.className = 'alert alert-success';
+                    dadosConsumo = consumos;
+
+                    if (dadosConsumo.length > 0) {
+                        analiseArea.style.display = 'block';
+                        if (!pieChart) {
+                            initCharts();
+                        }
+                        popularFiltros();
+                        aplicarFiltros();
+                    } else {
+                        statusMessage.textContent = 'Nenhum dado válido encontrado para análise.';
+                        statusMessage.className = 'alert alert-warning';
+                    }
+                } else {
+                    const result = consumos;
+                    statusMessage.textContent = `Erro: ${result.error || 'Erro desconhecido'}`;
+                    statusMessage.className = 'alert alert-danger';
+                }
+            } catch (error) {
+                console.error('Erro ao conectar com o servidor:', error);
+                statusMessage.textContent = 'Erro ao conectar com o servidor. Verifique o console para mais detalhes.';
+                statusMessage.className = 'alert alert-danger';
+            }
+        });
+        
+        filtroCombustivelGroup.addEventListener('change', aplicarFiltros);
+        filtroPlaca.addEventListener('change', aplicarFiltros);
+
+        // CORREÇÃO: Usando um único event listener de delegação no documento
+        // para capturar todos os eventos de change dos checkboxes de forma robusta.
+        document.addEventListener('change', (e) => {
+            // Verifica se o evento veio do checkbox "selecionar todos"
+            if (e.target.id === 'selecionarTodos') {
+                const isChecked = e.target.checked;
+                document.querySelectorAll('.analise-checkbox').forEach(checkbox => {
+                    checkbox.checked = isChecked;
+                });
+                handleCheckboxChange();
+            }
+            // Verifica se o evento veio de um dos checkboxes da tabela
+            else if (e.target.classList.contains('analise-checkbox')) {
+                // Atualiza o estado do checkbox "selecionar todos"
+                const allCheckboxes = document.querySelectorAll('.analise-checkbox');
+                const checkedCheckboxes = document.querySelectorAll('.analise-checkbox:checked');
+                selecionarTodos.checked = checkedCheckboxes.length === allCheckboxes.length;
+                handleCheckboxChange();
+            }
+        });
+    </script>
+</body>
+</html>
