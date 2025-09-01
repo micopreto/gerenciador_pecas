@@ -80,7 +80,6 @@ func initWhatsApp(ctx context.Context) *whatsmeow.Client {
 func main() {
 	baseURL = os.Getenv("BASE_URL")
 	if baseURL == "" {
-		// Se a variável de ambiente não existir, usa o localhost como padrão
 		baseURL = "http://localhost:8080"
 	}
 	if err := godotenv.Load(); err != nil {
@@ -95,7 +94,6 @@ func main() {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
-	// Inicialização do WhatsApp (opcional - não crítico para a aplicação)
 	waClient = initWhatsApp(ctx)
 	if waClient != nil {
 		handlers.SetWhatsAppClient(waClient)
@@ -104,17 +102,23 @@ func main() {
 		log.Println("⚠️  WhatsApp não inicializado - funcionalidade limitada")
 	}
 
-	// Agendador de tarefas
-	s, err := gocron.NewScheduler(gocron.WithLocation(time.FixedZone("America/Sao_Paulo", -3*3600)))
+	// Log do horário atual para diagnóstico
+	log.Println("🕒 Horário atual do servidor:", time.Now().Format(time.RFC1123))
+
+	// Agendador de tarefas com fuso horário correto
+	location, err := time.LoadLocation("America/Sao_Paulo")
+	if err != nil {
+		log.Fatalf("Erro ao carregar fuso horário: %v", err)
+	}
+	s, err := gocron.NewScheduler(gocron.WithLocation(location))
 	if err != nil {
 		log.Fatalf("Erro ao criar scheduler: %v", err)
 	}
 	defer s.Shutdown()
 
-	// Agendamento das tarefas
+	// Agendamento para segunda-feira às 14h (São Paulo)
 	s.NewJob(
-		gocron.CronJob("0 10 * * 1", true), // Toda segunda às 10h
-		//gocron.CronJob("* * * * *", true),
+		gocron.CronJob("0 14 * * 1", true),
 		gocron.NewTask(func() {
 			log.Println("⏰ Rodando tarefa agendada: envio de e-mails")
 			handlers.SendNotificationEmails()
@@ -122,8 +126,7 @@ func main() {
 	)
 
 	s.NewJob(
-		gocron.CronJob("0 10 * * 1", true), // Toda segunda às 10h
-		//gocron.CronJob("* * * * *", true),
+		gocron.CronJob("0 14 * * 1", true),
 		gocron.NewTask(func() {
 			log.Println("⏰ Rodando tarefa agendada: envio de WhatsApp")
 			handlers.SendNotificationWhatsApp()
@@ -134,8 +137,6 @@ func main() {
 
 	// Configuração do roteador
 	r := mux.NewRouter()
-
-	// Arquivos estáticos
 	r.PathPrefix("/static/").Handler(http.StripPrefix("/static/", http.FileServer(http.Dir("./frontend/static"))))
 
 	// Rotas públicas
@@ -144,14 +145,9 @@ func main() {
 	})
 	r.HandleFunc("/api/login", handlers.LoginHandler).Methods("POST")
 	r.HandleFunc("/api/servico-realizado", handlers.HandlePostConfirmarServico).Methods("PUT")
-	// 🔓 Rotas públicas
 	r.HandleFunc("/api/confirmar-servico", handlers.HandlePostConfirmarServico).Methods("GET")
 	r.HandleFunc("/api/cancelar-servico", handlers.CancelarServicoHandler).Methods("PUT")
-	//r.HandleFunc("/confirmar-servico", handlers.HandleGetConfirmarServico).Methods("GET")
 	r.HandleFunc("/confirmar-servico", handlers.ConfirmarServicoPageHandler)
-
-	//r.HandleFunc("/confirmar-servico", handlers.handlePostConfirmarServico)
-	//r.HandleFunc("/api/confirmar-servico", handlers.).Methods("GET", "POST")
 
 	// Middleware de autenticação
 	protectedRouter := r.PathPrefix("/").Subrouter()
@@ -201,6 +197,7 @@ func main() {
 	protectedRouter.HandleFunc("/api/servicos/add", handlers.AddServicoHandler).Methods("POST")
 	protectedRouter.HandleFunc("/api/servicos/edit", handlers.EditServicoHandler).Methods("PUT")
 	protectedRouter.HandleFunc("/api/servicos/delete", handlers.DeleteServicoHandler).Methods("DELETE")
+	protectedRouter.HandleFunc("/api/veiculos", handlers.GetVeiculosHandler).Methods("GET")
 	protectedRouter.HandleFunc("/api/veiculos", handlers.GetVeiculosHandler).Methods("GET")
 	protectedRouter.HandleFunc("/api/veiculos/add", handlers.AddVeiculoHandler).Methods("POST")
 	protectedRouter.HandleFunc("/api/veiculos/edit", handlers.EditVeiculoHandler).Methods("PUT")
